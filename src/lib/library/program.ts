@@ -1,4 +1,4 @@
-import {camelToSnake, snakeToCamel, camelToPascal, snakeToPascal, getPDA, pascalToCamel, sleep, type EventType, type Callback, isIntegerType} from "./utils.js";
+import {camelToSnake, snakeToCamel, camelToPascal, snakeToPascal, getPDA, pascalToCamel, sleep, type EventType, type Callback, isIntegerType, toClientName} from "./utils.js";
 import {Event} from "./utils.js";
 import {getConnection} from "./connection.js";
 import {typeEncoder} from "./utils.js";
@@ -298,7 +298,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
 
         function getArgType(name_snake: string){
             for(let arg of instruction.args){
-                if(arg.name === name_snake){
+                if(toClientName(arg.name) === toClientName(name_snake)){
                     return arg.type;
                 }
             }
@@ -316,7 +316,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
     
         for(let account of accounts){
             const name = account.name;
-            const nameCamel = snakeToCamel(name);
+            const nameCamel = toClientName(name);
 
             if(ixProps[nameCamel]) continue; // skip if it's already been added
 
@@ -349,7 +349,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
 
                         case "arg":
                             let argType = getArgType(seed.path);
-                            const argValue = ixProps[snakeToCamel(seed.path)]; // assume this has already been encoded
+                            const argValue = ixProps[toClientName(seed.path)]; // assume this has already been encoded
 
                             if(argType === "string"){
                                 seeds.push(argValue);
@@ -372,7 +372,8 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
                                 // It is the value of property of another account that must be read
 
                                 //path: accountName.variableName
-                                const [parentName,property] = seed.path.split(".");
+                                const [parentPath,property] = seed.path.split(".");
+                                const parentName = toClientName(parentPath);
                                 //account: AccountType
                                 if(ixProps[parentName]){
                                     //TODO: read account of type seed.account, with address ixProps[parentName] and
@@ -380,7 +381,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
                                     // Will need to infer type from the account
                                     const accountData = await readAccount(seed.account, ixProps[parentName]);
 
-                                    const propertyCamel = snakeToCamel(property);
+                                    const propertyCamel = toClientName(property);
                                     if(!accountData) throw new Error(`Unable to read account relating to ${seed.account}: ${ixProps[parentName]}`);
                                     const value = accountData[propertyCamel];
 
@@ -397,7 +398,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
 
                             }else{
                                 // It is just the address of the account
-                                const value = ixProps[seed.path];
+                                const value = ixProps[toClientName(seed.path)];
                                 if(!value){
                                     // Hasn't been added yet, so can't do this PDA yet
                                     failed = true;
@@ -415,7 +416,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
                     }
 
                 }
-                ixProps[snakeToCamel(account.name)] = await pda(seeds);
+                ixProps[toClientName(account.name)] = await pda(seeds);
 
             }
 
@@ -452,7 +453,7 @@ export async function createProgram(programClient: {[key: string]: any;}, idl: {
                 }
 
                 for(let i = 0; i < arguments.length; i++){
-                    ixProps[snakeToCamel(argTypes[i].name)] = arguments[i];
+                    ixProps[toClientName(argTypes[i].name)] = arguments[i];
                 }
 
                 await addIxAccounts(instruction,ixProps);

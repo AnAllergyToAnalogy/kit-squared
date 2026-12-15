@@ -48,6 +48,11 @@ export const typeEncoder = (()=>{
 export function encodeAddress(str: string){
     return typeEncoder.address.encode(str);
 }
+
+// Specifically for name inference
+export function toClientName(name: string) {
+    return snakeToCamel(name.replace(/^_+/, ""));
+}
 export function camelToSnake(name: string){
     let snaked = "";
     for(let i = 0; i < name.length; i++){
