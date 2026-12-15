@@ -62,12 +62,26 @@ export function camelToSnake(name: string){
     return snaked;
 }
 export function snakeToCamel(name: string){
+
+    // Catch leading underscores
+    let leadingUnderscores = 0;
+    for(let i = 0; i < name.length; i++){
+        if(name[i] === "_"){
+            leadingUnderscores++;
+        }
+    }
+    name = name.substring(leadingUnderscores);
     const params = name.split("_");
     for(let i = 1; i < params.length; i++){
         const p = params[i];
         params[i] = p.substring(0,1).toUpperCase() + p.substring(1);
     }
-    return params.join("");
+    let joined = params.join("");
+    if(leadingUnderscores !== 0){
+        joined = "".padEnd(leadingUnderscores,"_")+joined;
+    }
+    return joined;
+
 }
 export function pascalToCamel(name: string){
     return name.substring(0,1).toLowerCase()+name.substring(1);
