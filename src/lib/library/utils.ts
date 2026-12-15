@@ -68,6 +68,8 @@ export function snakeToCamel(name: string){
     for(let i = 0; i < name.length; i++){
         if(name[i] === "_"){
             leadingUnderscores++;
+        }else{
+            break;
         }
     }
     name = name.substring(leadingUnderscores);
